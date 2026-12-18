@@ -17,7 +17,8 @@ object Q1 extends Analysis[OrderRecord, AnalysisResult.Ranking]:
         .run(rows)
 
     val topRestaurants =
-      topN[RestaurantRank, (Double, String)](TopN) : rank =>
+      topN[RestaurantRank, (Double, String)](TopN) { rank =>
         (-round2(rank.amount), rank.name)
+      }
 
     AnalysisResult.Ranking(topRestaurants.run(ranks))

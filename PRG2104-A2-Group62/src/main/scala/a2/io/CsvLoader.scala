@@ -14,7 +14,7 @@ import scala.util.*
  *  5. food_preparation_time or delivery_time is not an integer >= [[MinTime]];
  *  6. restaurant_name or cuisine_type is empty;
  *  7. day_of_the_week is not "Weekday" or "Weekend".
- * Exact duplicate rows are also removed and counted as rejected.
+ * A row is also rejected as a duplicate when its original CSV text is identical to an earlier accepted row.
  * Keep this list in step with the brief: delete any rule the brief does not state. */
 object CsvLoader:
   /** CSV file read when no path is given on the command line. */
@@ -115,7 +115,20 @@ object CsvLoader:
           else
             val numbered = lines.zipWithIndex.collect:
               case (line, i) if line.trim.nonEmpty => (i + FirstDataRowNumber, line)
-            val (errors, parsed) = numbered.partitionMap((number, line) => parseRow(number, line))
-            val accepted = parsed.distinct
+            // ai-assisted: #5 (duplicate check by raw text, found in review)
+            // Each raw line is remembered only after it parses, so a duplicate is a line whose
+            // original text is identical to an earlier accepted line (not merely an equal record).
+            val (reversedErrors, reversedAccepted, _) =
+              numbered.foldLeft((List.empty[ParseError], List.empty[OrderRecord], Set.empty[String])):
+                case ((errors, accepted, seen), (number, line)) =>
+                  if seen.contains(line) then
+                    (ParseError.RowError(number, "duplicate") :: errors, accepted, seen)
+                  else
+                    parseRow(number, line) match
+                      case Right(record) => (errors, record :: accepted, seen + line)
+                      case Left(error)   => (error :: errors, accepted, seen)
+
+            val errors = reversedErrors.reverse
+            val accepted = reversedAccepted.reverse
             Right(Loaded(accepted,
               Quality(numbered.size, accepted.size, numbered.size - accepted.size), errors))

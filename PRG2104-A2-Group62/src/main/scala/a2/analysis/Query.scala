@@ -30,6 +30,7 @@ trait Query[-A, +B]:
   def take(count: Int): Query[A, B] =
     (input: List[A]) => run(input).take(count)
 
+/** Entry point for building queries. */
 object Query:
   /** Identity query: returns the original list. */
   def fromList[A]: Query[A, A] =

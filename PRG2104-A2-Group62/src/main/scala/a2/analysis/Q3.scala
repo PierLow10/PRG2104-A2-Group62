@@ -31,8 +31,9 @@ object Q3 extends Analysis[OrderRecord, AnalysisResult.TimeComparisons]:
     val count = topCount(averages.size)
 
     val preparationRanking =
-      topN[TimeComparison, (Double, String)](count) :
+      topN[TimeComparison, (Double, String)](count) {
         result => (-round2(result.prep), result.name)
+      }
 
     val deliveryFilter =
       Query.fromList[TimeComparison]

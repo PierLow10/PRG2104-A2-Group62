@@ -22,8 +22,7 @@ enum ParseError:
   /** One data row is invalid. `rowNumber` is the line number in the file (the header is line 1). */
   case RowError(rowNumber: Int, reason: String)
 
-/** Named result types make it clear what each query returns. */
-/** One row of the Q1 ranking.
+/** One row of the Q1 ranking. Named result types make it clear what each query returns.
  * @param name   restaurant name
  * @param amount total order cost for that restaurant */
 final case class RestaurantRank(name: String, amount: Double)
