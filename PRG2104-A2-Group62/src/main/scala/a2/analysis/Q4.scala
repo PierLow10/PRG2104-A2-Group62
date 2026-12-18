@@ -5,6 +5,7 @@ import Params.*
 
 /** Q4: Percentage of customers who ordered in more than one period (Weekday and Weekend). */
 object Q4 extends Analysis[OrderRecord, AnalysisResult.Rate]:
+  /** Section title of this analysis in the report. */
   val name = "Q4"
   private val Label = "repeat_rate"
 

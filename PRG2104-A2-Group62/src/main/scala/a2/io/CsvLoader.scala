@@ -9,13 +9,15 @@ import scala.util.*
  * Row rejection rules (a row is rejected when any one fails):
  *  1. it does not have exactly [[ColumnCount]] fields;
  *  2. order_id or customer_id is not an integer;
- *  3. cost_of_the_order is not a number;
- *  4. rating is neither "Not given" nor an integer;
+ *  3. cost_of_the_order is not a finite number;
+ *  4. rating is neither "Not given" nor an integer in [[MinRating]]..[[MaxRating]];
  *  5. food_preparation_time or delivery_time is not an integer >= [[MinTime]];
  *  6. restaurant_name or cuisine_type is empty;
  *  7. day_of_the_week is not "Weekday" or "Weekend".
- *     No other rows are rejected: duplicate rows are kept. */
+ * Exact duplicate rows are also removed and counted as rejected.
+ * Keep this list in step with the brief: delete any rule the brief does not state. */
 object CsvLoader:
+  /** CSV file read when no path is given on the command line. */
   val DefaultCsvPath = "data/dataset.csv"
 
   /** An unexpected header is fatal because the column positions below would become incorrect. */
@@ -34,6 +36,8 @@ object CsvLoader:
   private val DeliveryTimeCol = 8
 
   private val NotGivenRating = "Not given"
+  private val MinRating = 3
+  private val MaxRating = 5
   private val MinTime = 0
   private val Weekday = "Weekday"
   private val Weekend = "Weekend"
@@ -43,7 +47,7 @@ object CsvLoader:
 
   /** Unlike String.split(","), this also supports fields containing quoted commas.
    * Two consecutive quote characters inside quotes represent a literal quote. */
-  private def split(line: String) =
+  private def split(line: String): List[String] =
     val result = List.newBuilder[String]
     val part = new StringBuilder
     var quoted = false
@@ -65,20 +69,21 @@ object CsvLoader:
 
   /** Outer Option: is the rating valid? Inner Option: is it present?
    * "Not given" is valid and becomes Some(None). */
-  private def parseRating(text: String) =
+  private def parseRating(text: String): Option[Option[Int]] =
     if text.equalsIgnoreCase(NotGivenRating) then Some(None)
-    else text.toIntOption.map(Some(_))
+    else text.toIntOption.filter(n => n >= MinRating && n <= MaxRating).map(Some(_))
 
   /** Parses one data row.
-   * parameter of rowNumber the line number in the file, used in the error
-   * parameter line the raw CSV line
-   * The return Right(record) if every rule passes, otherwise Left(RowError) naming the first rule broken */
+   *
+   * @param rowNumber the line number in the file, used in the error
+   * @param line      the raw CSV line
+   * @return Right(record) if every rule passes, otherwise Left(RowError) naming the first rule broken */
   private[io] def parseRow(rowNumber: Int, line: String): Either[ParseError, OrderRecord] =
     val x = split(line)
-    def reject(reason: String) = ParseError.RowError(rowNumber, reason)
-    def need[A](column: String, value: Option[A]) =
+    def reject(reason: String): ParseError = ParseError.RowError(rowNumber, reason)
+    def need[A](column: String, value: Option[A]): Either[ParseError, A] =
       value.toRight(reject(s"invalid $column"))
-    def check(ok: Boolean, reason: String) =
+    def check(ok: Boolean, reason: String): Either[ParseError, Unit] =
       Either.cond(ok, (), reject(reason))
 
     if x.length != ColumnCount then Left(reject(s"expected $ColumnCount fields but found ${x.length}"))
@@ -86,7 +91,7 @@ object CsvLoader:
       for
         id <- need("order_id", x(OrderIdCol).toIntOption)
         customer <- need("customer_id", x(CustomerIdCol).toIntOption)
-        cost <- need("cost_of_the_order", x(CostCol).toDoubleOption)
+        cost <- need("cost_of_the_order", x(CostCol).toDoubleOption.filter(_.isFinite))
         rating <- need("rating", parseRating(x(RatingCol)))
         prep <- need("food_preparation_time", x(PrepTimeCol).toIntOption.filter(_ >= MinTime))
         delivery <- need("delivery_time", x(DeliveryTimeCol).toIntOption.filter(_ >= MinTime))
@@ -112,5 +117,5 @@ object CsvLoader:
               case (line, i) if line.trim.nonEmpty => (i + FirstDataRowNumber, line)
             val (errors, parsed) = numbered.partitionMap((number, line) => parseRow(number, line))
             val accepted = parsed.distinct
-            Right(Loaded(accepted, Quality(numbered.size, accepted.size, numbered.size - accepted.size), errors))
-
+            Right(Loaded(accepted,
+              Quality(numbered.size, accepted.size, numbered.size - accepted.size), errors))

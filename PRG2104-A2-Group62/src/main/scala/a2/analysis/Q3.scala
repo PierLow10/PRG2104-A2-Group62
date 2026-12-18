@@ -6,6 +6,7 @@ import Support.*
 
 /** Q3: Restaurants in the top P% by preparation average whose delivery average is above the overall mean. */
 object Q3 extends Analysis[OrderRecord, AnalysisResult.TimeComparisons]:
+  /** Section title of this analysis in the report. */
   val name = "Q3"
 
   /** Calculate average preparation and delivery times for every restaurant. */
@@ -30,9 +31,8 @@ object Q3 extends Analysis[OrderRecord, AnalysisResult.TimeComparisons]:
     val count = topCount(averages.size)
 
     val preparationRanking =
-      topN[TimeComparison, (Double, String)](count) {
+      topN[TimeComparison, (Double, String)](count) :
         result => (-round2(result.prep), result.name)
-      }
 
     val deliveryFilter =
       Query.fromList[TimeComparison]

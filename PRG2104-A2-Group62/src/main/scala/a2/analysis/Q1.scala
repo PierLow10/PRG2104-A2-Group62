@@ -6,6 +6,7 @@ import Support.*
 
 /** Q1: Top restaurants by total order cost. */
 object Q1 extends Analysis[OrderRecord, AnalysisResult.Ranking]:
+  /** Section title of this analysis in the report. */
   val name = "Q1"
 
   /** Returns the top N restaurants, highest total first, ties broken by name. */
@@ -15,7 +16,8 @@ object Q1 extends Analysis[OrderRecord, AnalysisResult.Ranking]:
         .map { case (restaurant, amount) => RestaurantRank(restaurant, amount) }
         .run(rows)
 
-    AnalysisResult.Ranking(
-      topN[RestaurantRank, (Double, String)](TopN):
-        rank => (-round2(rank.amount), rank.name)
-       .run(ranks))
+    val topRestaurants =
+      topN[RestaurantRank, (Double, String)](TopN) : rank =>
+        (-round2(rank.amount), rank.name)
+
+    AnalysisResult.Ranking(topRestaurants.run(ranks))
