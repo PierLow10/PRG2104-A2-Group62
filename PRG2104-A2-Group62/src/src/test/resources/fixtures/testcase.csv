@@ -1,0 +1,18 @@
+order_id,customer_id,restaurant_name,cuisine_type,cost_of_the_order,day_of_the_week,rating,food_preparation_time,delivery_time
+1477070,66393,Cafe Habana,Mexican,12.23,Weekday,5,23,28
+1477174,121706,Anjappar Chettinad,Indian,16.44,Weekday,5,21,26
+1477147,337525,Hangawi,Korean,30.75,Weekend,Not given,25,20
+1477001,100,Parm,Italian,12.5
+abc,100,Parm,Italian,12.5,Weekday,4,20,25
+1477002,100,Parm,Italian,free,Weekday,4,20,25
+1477003,100,Parm,Italian,12.5,Weekday,abc,20,25
+1477004,100,Parm,Italian,12.5,Weekday,4,-5,25
+1477005,100,Parm,Italian,12.5,Weekday,4,20,n/a
+1477006,100,,Italian,12.5,Weekday,4,20,25
+1477007,100,Parm,,12.5,Weekday,4,20,25
+1477008,100,Parm,Italian,12.5,Friday,4,20,25
+
+1477009,101,"Joe's, Pizza",Italian,9.99,Weekend,3,15,22
+1477070,66393,Cafe Habana,Mexican,12.23,Weekday,5,23,28
+1477895,143926,Big Wong Restaurant _¤¾Ñ¼,Chinese,5.92,Weekday,Not given,34,28
+1477010,100,Parm,Italian,12.5,Weekday,4,20,25,extra
