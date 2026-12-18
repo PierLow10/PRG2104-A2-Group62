@@ -19,14 +19,10 @@
 * Documenter: Be Yuan Seng (23128804)
 
 ## How to Run
-* Clean: `sbt clean`
-* Compile: `sbt compile`
 * Run on default dataset: `sbt "run data/dataset.csv"` (or `sbt run`)
 * Run on custom CSV: `sbt "run path/to/file.csv"`
-* Run on the custom test case file (testcase.csv): `sbt "run src/test/resources/fixtures/testcase.csv"`
 * Run tests: `sbt test`
 
 ## Q4 One-Sentence Interpretation
 A repeat customer is a customer_id that placed orders in both the Weekday and the Weekend period, 
 and Q4 reports repeat_rate, the percentage of the 1,200 customers who did so (204 of them, 17.00%).
-
